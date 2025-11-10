@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name" translatable="false">HR Wordle</string>
+    <string name="main_btn_daily">Daily Wordle</string>
+    <string name="main_btn_random">Random Wordle</string>
+    <string name="downloading_res">Downloading resources...</string>
+    <string name="title_activity_redirect" translatable="false">RedirectActivity</string>
+    <string name="main_welcome_msg">Welcome, %1$s!</string>
+    <string name="hint_icon" translatable="false">💡</string>
+    <string name="share_icon" translatable="false">➦</string>
+    <string name="chip_dark" translatable="false">🌙</string>
+    <string name="chip_light" translatable="false">☀️</string>
+    <string name="btn_logout">Logout</string>
+    <string name="ok" translatable="false">OK</string>
+    <string name="victory">🏆 Victory! 🎉</string>
+    <string name="lose">Better luck next time!</string>
+    <string name="game_done_text">Word: %1$sDefinition:%2$s</string>
+    <string name="no_play_day">You haven\'t played today yet!</string>
+</resources>

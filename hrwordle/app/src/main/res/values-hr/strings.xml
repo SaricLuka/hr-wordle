@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_btn_daily">Dnevni Wordle</string>
+    <string name="main_btn_random">Nasumćni Wordle</string>
+    <string name="downloading_res">Preuzimanje resursa...</string>
+    <string name="main_welcome_msg">Dobrodošli, %1$s!</string>
+    <string name="btn_logout">Odjava</string>
+    <string name="victory">🏆 Pobjeda! 🎉</string>
+    <string name="lose">Više sreće drugi put!</string>
+    <string name="game_done_text">Riječ: %1$sDefinicija: %2$s</string>
+    <string name="no_play_day">Još nisi igrao danas!</string>
+</resources>

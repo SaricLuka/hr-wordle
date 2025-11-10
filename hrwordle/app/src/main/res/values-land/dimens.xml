@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="text_big_big">48sp</dimen>
+    <dimen name="text_medium_big">16sp</dimen>
+    <dimen name="text_medium">14sp</dimen>
+    <dimen name="text_medium_small">12sp</dimen>
+
+    <dimen name="margin_big">64dp</dimen>
+    <dimen name="margin_medium_big">32dp</dimen>
+    <dimen name="margin_small_big">8dp</dimen>
+</resources>
