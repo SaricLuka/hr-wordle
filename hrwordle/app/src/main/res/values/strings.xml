@@ -17,4 +17,7 @@
     <string name="no_play_day">You haven\'t played today yet!</string>
     <string name="word_server_error">Could not load words. Check that the game server is running.</string>
     <string name="retry">Retry</string>
+    <string name="all_words">All words</string>
+    <string name="search_words">Search words</string>
+    <string name="no_words">No matching words</string>
 </resources>

@@ -95,6 +95,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnDaily.setOnClickListener { openScreen(GameFragment.newInstance(0)) }
         binding.btnRandom.setOnClickListener { openScreen(GameFragment.newInstance(1)) }
+        binding.btnWords.setOnClickListener { openScreen(WordListFragment()) }
         supportFragmentManager.addOnBackStackChangedListener { updateHomeVisibility() }
         updateHomeVisibility()
         loadWords()
@@ -156,6 +157,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateUIAfterLoading(binding: ActivityMainBinding) {
         binding.btnDaily.isEnabled = true
         binding.btnRandom.isEnabled = true
+        binding.btnWords.isEnabled = true
         binding.progressBar.visibility = View.GONE
         binding.barStatus.visibility = View.GONE
     }

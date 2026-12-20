@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_standard"
+    android:paddingTop="@dimen/space_standard">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/all_words"
+        android:fontFamily="serif"
+        android:textStyle="bold"
+        android:textSize="@dimen/word_list_title"
+        android:textColor="@color/ink" />
+
+    <EditText
+        android:id="@+id/searchWords"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/space_standard"
+        android:background="@drawable/field"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="@dimen/space_medium"
+        android:drawableTint="@color/muted"
+        android:paddingHorizontal="@dimen/space_standard"
+        android:textColorHint="@color/muted"
+        android:hint="@string/search_words"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:minHeight="@dimen/word_row_height" />
+
+    <ProgressBar
+        android:id="@+id/loading"
+        style="@style/progress_bar" />
+
+    <TextView
+        android:id="@+id/empty"
+        style="@style/footer"
+        android:text="@string/no_words"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/words"
+        android:divider="@color/line"
+        android:dividerHeight="@dimen/divider_width"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</LinearLayout>

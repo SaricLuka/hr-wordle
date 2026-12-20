@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="main_btn_daily">Dnevni Wordle</string>
-    <string name="main_btn_random">Nasumćni Wordle</string>
+    <string name="main_btn_random">Nasumični Wordle</string>
     <string name="downloading_res">Preuzimanje resursa...</string>
     <string name="main_welcome_msg">Dobrodošli, %1$s!</string>
     <string name="btn_logout">Odjava</string>
@@ -11,4 +11,7 @@
     <string name="no_play_day">Još nisi igrao danas!</string>
     <string name="word_server_error">Preuzimanje riječi nije uspjelo. Provjeri radi li poslužitelj igre.</string>
     <string name="retry">Pokušaj ponovno</string>
+    <string name="all_words">Sve riječi</string>
+    <string name="search_words">Pretraži riječi</string>
+    <string name="no_words">Nema rezultata</string>
 </resources>

@@ -14,6 +14,9 @@ interface WordDao {
     @Query("SELECT * FROM words WHERE rijec = :rijec")
     suspend fun getWordByRijec(rijec: String): Word?
 
+    @Query("SELECT * FROM words")
+    suspend fun getAllWords(): List<Word>
+
     @Insert
     suspend fun insert(words: List<Word>)
 

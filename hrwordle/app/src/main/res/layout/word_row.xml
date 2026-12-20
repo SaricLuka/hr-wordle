@@ -1,0 +1,11 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/word_row_height"
+    android:gravity="center_vertical"
+    android:drawableEnd="@drawable/ic_next"
+    android:drawableTint="@color/muted"
+    android:paddingHorizontal="@dimen/space_medium"
+    android:fontFamily="sans-serif-medium"
+    android:textColor="@color/ink"
+    android:textSize="@dimen/text_action" />
