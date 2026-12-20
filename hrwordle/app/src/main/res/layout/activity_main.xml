@@ -9,16 +9,17 @@
 
     <LinearLayout
         android:id="@+id/simpleDrawer"
-        android:layout_width="200dp"
+        android:layout_width="@dimen/drawer_width"
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="@dimen/space_standard"
         android:background="?attr/colorSurface"
         android:splitMotionEvents="false">
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchTheme"
+            android:minHeight="@dimen/margin_medium_big"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/chip_light" />
@@ -41,75 +42,90 @@
             android:id="@+id/toolbar"
             android:layout_width="0dp"
             android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+            android:background="@color/paper"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <LinearLayout
+        <ScrollView
             android:id="@+id/homeContent"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginHorizontal="@dimen/home_margin"
+            android:fillViewport="true"
+            android:scrollbars="none"
+            app:layout_constraintWidth_max="@dimen/home_max_width"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <TextView
-                android:id="@+id/mainTitle"
-                style="@style/title"
-                android:text="@string/app_name" />
-
-            <TextView
-                android:id="@+id/welcomeMsg"
-                style="@style/footer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/main_welcome_msg"
-                android:visibility="invisible" />
+            app:layout_constraintTop_toBottomOf="@id/toolbar">
 
             <LinearLayout
-                android:id="@+id/btnBar"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_big"
-                android:orientation="horizontal">
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/space_standard"
+                android:paddingBottom="@dimen/margin_medium_big">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/home_logo_height"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/word_mark" />
+
+                <TextView
+                    android:id="@+id/mainTitle"
+                    style="@style/title"
+                    android:layout_marginTop="@dimen/margin_small_big"
+                    android:text="@string/app_name" />
+
+                <TextView
+                    android:id="@+id/welcomeMsg"
+                    style="@style/footer"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:layout_marginBottom="@dimen/home_section_gap"
+                    android:textSize="@dimen/text_medium_big"
+                    android:visibility="invisible" />
 
                 <Button
                     android:id="@+id/btnDaily"
                     style="@style/btn_bar"
                     android:enabled="false"
                     android:text="@string/main_btn_daily"
-                    android:textStyle="italic" />
+                    android:textColor="@color/on_accent"
+                    app:backgroundTint="@color/accent"
+                    app:icon="@drawable/ic_daily"
+                    app:iconTint="@color/on_accent" />
 
                 <Button
                     android:id="@+id/btnRandom"
                     style="@style/btn_bar"
                     android:enabled="false"
                     android:text="@string/main_btn_random"
-                    android:textStyle="italic" />
+                    app:icon="@drawable/ic_shuffle" />
+
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    style="@style/progress_bar"
+                    android:layout_marginTop="@dimen/space_standard" />
+
+                <TextView
+                    android:id="@+id/barStatus"
+                    style="@style/footer"
+                    android:text="@string/downloading_res" />
             </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/progressBar"
-                style="@style/progress_bar" />
-
-            <TextView
-                android:id="@+id/barStatus"
-                style="@style/footer"
-                android:text="@string/downloading_res" />
-        </LinearLayout>
+        </ScrollView>
 
         <FrameLayout
             android:id="@+id/gameFrame"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/toolbar" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.drawerlayout.widget.DrawerLayout>

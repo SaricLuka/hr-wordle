@@ -2,36 +2,42 @@
 <resources>
 
     <style name="title">
-        <item name="android:textColor">?attr/colorSecondary</item>
-        <item name="android:textSize">@dimen/text_big_big</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:letterSpacing">-0.045</item>
+        <item name="android:textSize">@dimen/home_title</item>
         <item name="android:textAlignment">center</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="btn_bar" parent="Widget.AppCompat.Button.Borderless">
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/button_text_color</item>
-
-        <item name="android:layout_width">wrap_content</item>
+    <style name="btn_bar" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textSize">@dimen/text_medium_big</item>
-        <item name="android:layout_marginEnd">@dimen/margin_small_big</item>
-        <item name="android:layout_marginStart">@dimen/margin_small_big</item>
-
+        <item name="android:minHeight">@dimen/home_action_height</item>
+        <item name="android:layout_marginTop">@dimen/space_compact</item>
+        <item name="android:paddingHorizontal">@dimen/home_action_padding</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textSize">@dimen/text_action</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="backgroundTint">@color/soft</item>
+        <item name="iconTint">@color/accent</item>
+        <item name="iconPadding">@dimen/home_icon_spacing</item>
+        <item name="cornerRadius">@dimen/home_action_radius</item>
     </style>
 
     <style name="btn_bar_circular" parent="Widget.MaterialComponents.Button">
-        <item name="android:layout_width">70dp</item>
-        <item name="android:layout_height">81dp</item>
+        <item name="android:layout_width">@dimen/game_action_width</item>
+        <item name="android:layout_height">@dimen/game_action_height</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textColor">@color/button_text_color</item>
         <item name="android:textSize">@dimen/text_big_medium</item>
-        <item name="cornerRadius">50dp</item>
+        <item name="cornerRadius">@dimen/game_action_radius</item>
         <item name="strokeColor">@color/button_text_color</item>
-        <item name="strokeWidth">2dp</item>
-        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="backgroundTint">@color/soft</item>
         <item name="android:padding">0dp</item>
         <item name="android:layout_marginEnd">@dimen/margin_small_big</item>
         <item name="android:layout_marginStart">@dimen/margin_small_big</item>
@@ -53,13 +59,14 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textAlignment">center</item>
-        <item name="android:textSize">@dimen/text_medium_small</item>
-        <item name="android:textStyle">italic</item>
+        <item name="android:textSize">@dimen/text_medium</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textColor">?attr/colorSecondary</item>
     </style>
 
     <style name="wordle_tile">
-        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/text_big_medium</item>
         <item name="android:gravity">center</item>
         <item name="android:background">@drawable/tile_border</item>
     </style>
@@ -67,7 +74,7 @@
     <style name="game_done" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
         <item name="android:background">?attr/colorSurface</item>
         <item name="android:textColorPrimary">?attr/colorOnSurface</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">@dimen/text_action</item>
         <item name="android:windowMinWidthMajor">80%</item>
         <item name="android:windowMinWidthMinor">80%</item>
     </style>

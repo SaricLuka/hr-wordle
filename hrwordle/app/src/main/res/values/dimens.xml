@@ -10,4 +10,34 @@
     <dimen name="margin_big">256dp</dimen>
     <dimen name="margin_medium_big">64dp</dimen>
     <dimen name="margin_small_big">8dp</dimen>
+
+    <dimen name="alphabet_letter_height">26dp</dimen>
+    <dimen name="alphabet_letter_size">15sp</dimen>
+    <dimen name="tile_half_gap">2dp</dimen>
+    <dimen name="grid_clearance">48dp</dimen>
+    <dimen name="tile_min_size">36dp</dimen>
+    <dimen name="tile_max_size">56dp</dimen>
+    <dimen name="game_action_width">52dp</dimen>
+    <dimen name="game_action_height">62dp</dimen>
+    <dimen name="game_action_radius">50dp</dimen>
+    <dimen name="share_icon_size">26dp</dimen>
+    <dimen name="space_small">4dp</dimen>
+    <dimen name="space_compact">6dp</dimen>
+    <dimen name="space_medium">12dp</dimen>
+    <dimen name="space_standard">16dp</dimen>
+    <dimen name="space_large">20dp</dimen>
+    <dimen name="word_row_height">56dp</dimen>
+    <dimen name="word_list_title">32sp</dimen>
+    <dimen name="text_action">18sp</dimen>
+    <dimen name="home_title">50sp</dimen>
+    <dimen name="home_action_height">72dp</dimen>
+    <dimen name="home_action_padding">24dp</dimen>
+    <dimen name="home_icon_spacing">18dp</dimen>
+    <dimen name="home_action_radius">18dp</dimen>
+    <dimen name="home_max_width">380dp</dimen>
+    <dimen name="home_margin">28dp</dimen>
+    <dimen name="home_logo_height">86dp</dimen>
+    <dimen name="home_section_gap">36dp</dimen>
+    <dimen name="drawer_width">264dp</dimen>
+    <dimen name="divider_width">1dp</dimen>
 </resources>
