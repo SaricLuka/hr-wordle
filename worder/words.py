@@ -1,5 +1,6 @@
 from openai import OpenAI
 import sqlite3
+from pathlib import Path
 
 def count_letters(word):
     i = 0
@@ -20,6 +21,10 @@ qualified_cat = [str(x) for x in [25, 27, 32, 33, 36, 38, 45, 48, 49, 50, 51, 52
     301, 302, 303, 304, 305, 306, 307, 308, 999]]
 words = {}
 
+if not Path(filename).is_file():
+    raise FileNotFoundError(filename)
+client = OpenAI()
+
 conn = sqlite3.connect("words.db")
 cursor = conn.cursor()
 
@@ -34,8 +39,6 @@ CREATE TABLE IF NOT EXISTS words (
     definicija TEXT
 )
 """)
-
-client = OpenAI(api_key="")
 
 with open(filename, "r", encoding="utf-8") as file:
     for line in file:
