@@ -135,8 +135,6 @@ class AuthController( private val context: Context ){
     }
 
     private fun getValueFromToken(token: String, key: String): String? {
-        println(token)
-
         return try {
             val parts = token.split(".")
             if (parts.size != 3) return null

@@ -116,7 +116,6 @@ def word_of_the_day_hint(id_token: str = Header(...)):
         cursor.execute("SELECT * FROM words WHERE id = ?", (word_id[0],))
         word = cursor.fetchone()
         conn.close()
-        print(f"Hint for word of the day: {word[3]}")
         return word[3]
     
 
@@ -193,7 +192,6 @@ def get_correctness(word: str, check_word: str):
     for i in range(len(replaced_check_word)):
         if word_correctness[i] != 2 and replaced_check_word[i] in temp_word:
             word_correctness[i] = 1
-    print(f"Word: {word}, Check Word: {check_word}, Correctness: {word_correctness}")
     return word_correctness
 
 def verify_google_id_token(token):
