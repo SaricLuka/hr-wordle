@@ -1,6 +1,12 @@
 package hr.lukasaric.hrwordle.view
 
 import android.content.Intent
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -59,8 +65,6 @@ class MainActivity : AppCompatActivity() {
         toggle.syncState()
 
 
-        wordController.resetDatabase(this)
-
         val savedMode = sharedPrefs.getInt("dark_mode", AppCompatDelegate.MODE_NIGHT_NO)
         AppCompatDelegate.setDefaultNightMode(savedMode)
         if(savedMode == AppCompatDelegate.MODE_NIGHT_YES){
@@ -89,32 +93,40 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnDaily.setOnClickListener {
-            playTransition(onEnd = {
-                callFragment(0)
-            })
-        }
-        binding.btnRandom.setOnClickListener {
-            playTransition(onEnd = {
-                callFragment(1)
-            })
-        }
-        supportFragmentManager.addOnBackStackChangedListener {
-            if (supportFragmentManager.backStackEntryCount == 0) {
-                fadeInView(binding.mainTitle)
-                fadeInView(binding.btnDaily)
-                fadeInView(binding.btnRandom)
-                fadeInView(binding.welcomeMsg)
+        binding.btnDaily.setOnClickListener { openScreen(GameFragment.newInstance(0)) }
+        binding.btnRandom.setOnClickListener { openScreen(GameFragment.newInstance(1)) }
+        supportFragmentManager.addOnBackStackChangedListener { updateHomeVisibility() }
+        updateHomeVisibility()
+        loadWords()
+    }
+
+    private fun loadWords() {
+        lifecycleScope.launch {
+            try {
+                wordController.loadWords()
+            } catch (e: IOException) {
+                showLoadError()
+                return@launch
+            } catch (e: HttpException) {
+                showLoadError()
+                return@launch
+            }
+            updateUIAfterLoading(binding)
+            authController.isIdTokenInvalid { isInvalid ->
+                if (isInvalid && !isFinishing && !isDestroyed) {
+                    startActivityForResult(authController.getAuthIntent(), RC_AUTH)
+                }
             }
         }
+    }
 
-        wordController.loadWords(onComplete = { updateUIAfterLoading(binding) })
-
-        authController.isIdTokenInvalid { isInvalid ->
-            if (isInvalid) {
-                startActivityForResult(authController.getAuthIntent(), RC_AUTH)
-            }
-        }
+    private fun showLoadError() {
+        AlertDialog.Builder(this)
+            .setMessage(R.string.word_server_error)
+            .setPositiveButton(R.string.retry) { _, _ -> loadWords() }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
+            .setCancelable(false)
+            .show()
     }
 
     override fun onResume() {
@@ -128,19 +140,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun callFragment(gameMode: Int){
-        val fragment = GameFragment.newInstance(gameMode)
+    private fun updateHomeVisibility() {
+        binding.homeContent.visibility =
+            if (supportFragmentManager.backStackEntryCount == 0) View.VISIBLE else View.GONE
+    }
+
+    private fun openScreen(fragment: Fragment) {
+        if (supportFragmentManager.isStateSaved || binding.homeContent.visibility != View.VISIBLE) return
+        binding.homeContent.visibility = View.GONE
         supportFragmentManager.beginTransaction()
             .replace(binding.gameFrame.id, fragment)
             .addToBackStack(null)
             .commit()
     }
-
     private fun updateUIAfterLoading(binding: ActivityMainBinding) {
         binding.btnDaily.isEnabled = true
         binding.btnRandom.isEnabled = true
-        binding.progressBar.visibility = View.INVISIBLE
-        binding.barStatus.visibility = View.INVISIBLE
+        binding.progressBar.visibility = View.GONE
+        binding.barStatus.visibility = View.GONE
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -155,44 +172,4 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-
-    private fun playTransition(onEnd: (() -> Unit)? = null){
-        fadeOutView(binding.mainTitle)
-        fadeOutView(binding.btnDaily)
-        fadeOutView(binding.btnRandom)
-        fadeOutView(binding.progressBar)
-        fadeOutView(binding.barStatus)
-        fadeOutView(binding.welcomeMsg, onEnd = onEnd)
-    }
-
-    private fun fadeOutView(
-        view: View,
-        duration: Long = 500,
-        hideCompletely: Boolean = true,
-        onEnd: (() -> Unit)? = null
-    ) {
-        view.animate()
-            .alpha(0f)
-            .setDuration(duration)
-            .withEndAction {
-                if (hideCompletely) {
-                    view.visibility = View.GONE
-                }
-                onEnd?.invoke()
-            }
-            .start()
-    }
-
-    private fun fadeInView(
-        view: View,
-        duration: Long = 500
-    ) {
-        view.alpha = 0f
-        view.visibility = View.VISIBLE
-        view.animate()
-            .alpha(1f)
-            .setDuration(duration)
-            .start()
-    }
-
 }

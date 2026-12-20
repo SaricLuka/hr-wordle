@@ -9,4 +9,6 @@
     <string name="lose">Više sreće drugi put!</string>
     <string name="game_done_text">Riječ: %1$sDefinicija: %2$s</string>
     <string name="no_play_day">Još nisi igrao danas!</string>
+    <string name="word_server_error">Preuzimanje riječi nije uspjelo. Provjeri radi li poslužitelj igre.</string>
+    <string name="retry">Pokušaj ponovno</string>
 </resources>
