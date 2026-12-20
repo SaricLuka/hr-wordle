@@ -1,12 +1,13 @@
 from fastapi import FastAPI
 from datetime import datetime, timedelta
+from pathlib import Path
 import sqlite3
 import random
 from fastapi.params import Header
 from google.oauth2 import id_token
 from google.auth.transport import requests
 
-db_name = "hr_wordle.db"
+db_name = Path(__file__).resolve().with_name("hr_wordle_common.db")
 
 app = FastAPI()
 
