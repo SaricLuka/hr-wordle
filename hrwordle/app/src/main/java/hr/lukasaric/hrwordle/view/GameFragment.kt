@@ -23,9 +23,10 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
-import androidx.gridlayout.widget.GridLayout
+import android.widget.GridLayout
 import androidx.lifecycle.lifecycleScope
 import hr.lukasaric.hrwordle.R
+import hr.lukasaric.hrwordle.controller.CroatianTiles
 import hr.lukasaric.hrwordle.controller.GameController
 import hr.lukasaric.hrwordle.controller.WordApiController
 import hr.lukasaric.hrwordle.controller.WordController
@@ -69,7 +70,7 @@ class GameFragment : Fragment() {
         _binding = FragmentGameBinding.inflate(inflater, container, false)
 
         createViews()
-        gameController = GameController(requireContext(), binding.wordleGrid)
+        gameController = GameController(binding.wordleGrid, binding.alphabet)
         val gameMode = arguments?.getInt(GAME_MODE) ?: 0
 
         //val prefs = context?.getSharedPreferences("daily_prefs", Context.MODE_PRIVATE)
@@ -85,11 +86,12 @@ class GameFragment : Fragment() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                val input = s.toString().uppercase()
-                if (gameController.checkLength(input)) {
+                val input = s.toString()
+                val tiles = CroatianTiles.split(input)
+                if (tiles.size <= CroatianTiles.COUNT) {
                     gameController.fillGrid(input)
                 } else if (input.isNotEmpty()) {
-                    val trimmedInput = input.dropLast(1)
+                    val trimmedInput = tiles.take(CroatianTiles.COUNT).joinToString("")
                     hiddenInput.removeTextChangedListener(this)
                     hiddenInput.setText(trimmedInput)
                     hiddenInput.setSelection(trimmedInput.length)
@@ -109,7 +111,7 @@ class GameFragment : Fragment() {
 
             val input = hiddenInput.text.toString().lowercase()
 
-            if (!gameController.checkLength(input)) {
+            if (!CroatianTiles.isComplete(input)) {
                 requestViewFocus(hiddenInput)
                 return@setOnEditorActionListener false
             }
@@ -129,8 +131,7 @@ class GameFragment : Fragment() {
                         if (gameMode == 0) wordApiController.getWordOfTheDay(input)
                         else wordApiController.getRandomWord(input)
 
-                    gameController.colorGrid(response.wordCorrectness)
-                    gameController.advanceRow()
+                    gameController.scoreRow(input, response.wordCorrectness)
                     hiddenInput.setText("")
                     fillProgress(response.wordCorrectness, input.uppercase())
                     Log.i("GameFragment", "Response: $response")
@@ -180,18 +181,28 @@ class GameFragment : Fragment() {
 
     private fun createViews() {
         val gridLayout = binding.wordleGrid
-        val rows = 6
-        val cols = 5
+        val rows = gridLayout.rowCount
+        val cols = CroatianTiles.COUNT
         val themedContext = ContextThemeWrapper(requireContext(), R.style.wordle_tile)
+
+        // Leave space for the keyboard and action row on smaller phones.
+        val density = resources.displayMetrics.density
+        val config = resources.configuration
+        val gap = resources.getDimensionPixelOffset(R.dimen.tile_half_gap)
+        val maxWidth = (config.screenWidthDp * density - resources.getDimension(R.dimen.grid_clearance)) / cols
+        val maxHeight = ((config.screenHeightDp / 17) * density)
+            .coerceAtLeast(resources.getDimension(R.dimen.tile_min_size))
+        val tileSize = minOf(resources.getDimension(R.dimen.tile_max_size), maxWidth, maxHeight)
+            .toInt() - 2 * gap
 
         for (i in 0 until rows * cols) {
             val tile = TextView(themedContext).apply {
                 layoutParams = GridLayout.LayoutParams().apply {
-                    width = 175
-                    height = 175
-                    marginEnd = 4
-                    marginStart = 4
-                    bottomMargin = 8
+                    width = tileSize
+                    height = tileSize
+                    marginEnd = gap
+                    marginStart = gap
+                    bottomMargin = 2 * gap
                 }
             }
             gridLayout.addView(tile)
@@ -240,6 +251,7 @@ class GameFragment : Fragment() {
         progressWords.add(word)
         progressCorrectness.add(correctness)
         Log.i("GameFragment", "Progress: $progress")
+        if (arguments?.getInt(GAME_MODE) != 0) return
         context?.getSharedPreferences("daily_prefs", Context.MODE_PRIVATE)?.edit() {
             putString("daily_string", progress)
             putString("saved_date", LocalDate.now().toString())
@@ -287,10 +299,8 @@ class GameFragment : Fragment() {
 
             if(savedDate == LocalDate.now().toString()){
                 for (i in progressCorrectnessTemp.indices) {
-                    gameController.fillGrid(progressWordsTemp[i])
-                    gameController.colorGrid(progressCorrectnessTemp[i])
+                    gameController.scoreRow(progressWordsTemp[i], progressCorrectnessTemp[i])
                     fillProgress(progressCorrectnessTemp[i], progressWordsTemp[i].uppercase())
-                    gameController.advanceRow()
                 }
             }
         }

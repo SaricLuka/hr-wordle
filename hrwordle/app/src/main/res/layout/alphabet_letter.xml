@@ -1,0 +1,7 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="@dimen/alphabet_letter_height"
+    android:layout_columnWeight="1"
+    android:gravity="center"
+    android:textColor="@color/ink"
+    android:textSize="@dimen/alphabet_letter_size" />
