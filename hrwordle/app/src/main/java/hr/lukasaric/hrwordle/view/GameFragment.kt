@@ -238,7 +238,7 @@ class GameFragment : Fragment() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(intent, "Share via"))
+        startActivity(Intent.createChooser(intent, getString(R.string.share_result)))
     }
 
     private fun fillProgress(correctness: List<Int>, word : String) {

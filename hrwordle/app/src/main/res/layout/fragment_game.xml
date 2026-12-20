@@ -72,10 +72,15 @@
                     style="@style/btn_bar_circular"
                     android:text="@string/hint_icon" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/shareBtn"
                     style="@style/btn_bar_circular"
-                    android:text="@string/share_icon" />
+                    android:contentDescription="@string/share_result"
+                    app:icon="@drawable/ic_share"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="@dimen/share_icon_size"
+                    app:iconTint="@color/button_text_color" />
 
             </LinearLayout>
 
