@@ -33,7 +33,7 @@
     <dimen name="home_action_height">72dp</dimen>
     <dimen name="home_action_padding">24dp</dimen>
     <dimen name="home_icon_spacing">18dp</dimen>
-    <dimen name="home_action_radius">18dp</dimen>
+    <dimen name="tile_corner_radius">10dp</dimen>
     <dimen name="home_max_width">380dp</dimen>
     <dimen name="home_margin">28dp</dimen>
     <dimen name="home_logo_height">86dp</dimen>

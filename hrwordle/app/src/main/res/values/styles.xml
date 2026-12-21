@@ -25,7 +25,7 @@
         <item name="backgroundTint">@color/soft</item>
         <item name="iconTint">@color/accent</item>
         <item name="iconPadding">@dimen/home_icon_spacing</item>
-        <item name="cornerRadius">@dimen/home_action_radius</item>
+        <item name="cornerRadius">@dimen/tile_corner_radius</item>
     </style>
 
     <style name="btn_bar_circular" parent="Widget.MaterialComponents.Button">
