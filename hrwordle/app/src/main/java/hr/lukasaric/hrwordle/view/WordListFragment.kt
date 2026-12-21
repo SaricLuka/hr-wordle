@@ -3,7 +3,6 @@ package hr.lukasaric.hrwordle.view
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
-import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -37,10 +36,7 @@ class WordListFragment : Fragment(R.layout.fragment_word_list) {
     }
 
     private fun showDefinition(word: Word) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(word.rijec)
-            .setMessage(word.definicija)
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        MessageDialogFragment.newInstance(word.rijec, word.definicija)
+            .show(childFragmentManager, "definitionDialog")
     }
 }

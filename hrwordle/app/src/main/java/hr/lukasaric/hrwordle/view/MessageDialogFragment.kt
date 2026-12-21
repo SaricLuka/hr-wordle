@@ -4,15 +4,14 @@ import android.app.Dialog
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
-import hr.lukasaric.hrwordle.R
 
-class GameDoneFragment : DialogFragment() {
+class MessageDialogFragment : DialogFragment() {
     companion object {
         private const val ARG_TITLE = "dialog_title"
         private const val ARG_MESSAGE = "dialog_message"
 
-        fun newInstance(title: String, message: String): GameDoneFragment {
-            val fragment = GameDoneFragment()
+        fun newInstance(title: String, message: String): MessageDialogFragment {
+            val fragment = MessageDialogFragment()
             val args = Bundle()
             args.putString(ARG_TITLE, title)
             args.putString(ARG_MESSAGE, message)
@@ -22,13 +21,13 @@ class GameDoneFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val title = arguments?.getString(ARG_TITLE) ?: getString(R.string.victory)
-        val message = arguments?.getString(ARG_MESSAGE) ?: getString(R.string.game_done_text)
+        val title = requireArguments().getString(ARG_TITLE)
+        val message = requireArguments().getString(ARG_MESSAGE)
 
         return AlertDialog.Builder(requireContext())
             .setTitle(title)
             .setMessage(message)
-            .setPositiveButton(R.string.ok) { dialog, _ -> dialog.dismiss() }
+            .setPositiveButton(android.R.string.ok, null)
             .create()
     }
 

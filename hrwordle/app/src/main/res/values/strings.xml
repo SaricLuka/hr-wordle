@@ -32,5 +32,4 @@
         <item>🟨</item>
         <item>🟩</item>
     </string-array>
-    <string name="ok" translatable="false">OK</string>
 </resources>

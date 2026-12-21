@@ -1,11 +1,8 @@
 package hr.lukasaric.hrwordle.controller
 
-import android.content.res.ColorStateList
-import android.widget.GridLayout
-import android.widget.TextView
-import androidx.core.content.ContextCompat
-import hr.lukasaric.hrwordle.R
-import hr.lukasaric.hrwordle.view.AlphabetView
+import hr.lukasaric.hrwordle.model.GamePreferences
+import hr.lukasaric.hrwordle.model.Guess
+import hr.lukasaric.hrwordle.model.entity.WordleResponse
 
 internal object CroatianTiles {
     const val COUNT = 5
@@ -32,41 +29,54 @@ internal class LetterHistory {
 }
 
 class GameController(
-    private val gridLayout: GridLayout,
-    private val alphabet: AlphabetView
+    private val daily: Boolean,
+    private val preferences: GamePreferences,
+    private val words: WordController,
+    private val api: WordApiController,
+    private val rowCount: Int
 ) {
-    private val cols = CroatianTiles.COUNT
-    private val history = LetterHistory()
-    private var currentRow = 0
+    companion object {
+        fun isVictory(scores: List<Int>) =
+            scores.size == CroatianTiles.COUNT && scores.all { it == 2 }
+    }
 
-    fun fillGrid(input: String) {
-        val normalized = CroatianTiles.split(input)
-        val startIndex = currentRow * cols
+    private val guesses = mutableListOf<Guess>()
+    private var submitting = false
+    val rows: List<Guess> get() = guesses
+    var hintUsed = daily && preferences.hintUsed()
+        private set
 
-        if (currentRow < gridLayout.rowCount) {
-            for (j in 0 until cols) {
-                val tile = gridLayout.getChildAt(startIndex + j) as TextView
-                tile.text = if (j < normalized.size) normalized[j] else ""
+    init {
+        if (daily) {
+            guesses += preferences.loadToday().take(rowCount).filter {
+                CroatianTiles.isComplete(it.word) && it.scores.size == CroatianTiles.COUNT
             }
         }
     }
 
-    fun scoreRow(word: String, wordCorrectness: List<Int>) {
-        fillGrid(word)
-        val startIndex = currentRow * cols
-        for (j in 0 until cols) {
-            val tile = gridLayout.getChildAt(startIndex + j) as TextView
-            val color = when (wordCorrectness[j]) {
-                0 -> R.color.wordle_gray
-                1 -> R.color.wordle_yellow
-                2 -> R.color.wordle_green
-                else -> R.color.black
-            }
-            tile.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(tile.context, color))
-            tile.setTextColor(ContextCompat.getColor(tile.context, R.color.white))
+    fun restoreRandomHint(used: Boolean) {
+        if (!daily) hintUsed = used
+    }
+
+    suspend fun hint() = if (daily) api.getWordOfTheDayHint() else api.getRandomWordHint()
+
+    fun markHintUsed() {
+        hintUsed = true
+        if (daily) preferences.markHintUsed()
+    }
+
+    suspend fun submit(input: String): WordleResponse? {
+        if (submitting || guesses.size >= rowCount || !CroatianTiles.isComplete(input)) return null
+        submitting = true
+        try {
+            if (words.getWordByRijec(input) == null) return null
+            val response = if (daily) api.getWordOfTheDay(input) else api.getRandomWord(input)
+            if (response.wordCorrectness.size != CroatianTiles.COUNT) return null
+            guesses += Guess(input.uppercase(), response.wordCorrectness)
+            if (daily) preferences.saveToday(guesses)
+            return response
+        } finally {
+            submitting = false
         }
-        history.record(word, wordCorrectness)
-        alphabet.showAbsentLetters(history::isAbsent)
-        currentRow++
     }
 }

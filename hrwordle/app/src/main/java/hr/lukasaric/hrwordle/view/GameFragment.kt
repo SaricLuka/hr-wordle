@@ -1,7 +1,5 @@
 package hr.lukasaric.hrwordle.view
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -34,9 +32,8 @@ import hr.lukasaric.hrwordle.databinding.FragmentGameBinding
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
-import java.time.LocalDate
-import androidx.core.content.edit
-import org.json.JSONArray
+import hr.lukasaric.hrwordle.model.GamePreferences
+import kotlinx.coroutines.CancellationException
 
 class GameFragment : Fragment() {
 
@@ -47,12 +44,11 @@ class GameFragment : Fragment() {
     private val wordApiController: WordApiController get() = (activity as MainActivity).wordApiController
 
     private lateinit var gameController: GameController
-    private var progress = ""
-    private val progressWords = mutableListOf<String>()
-    private val progressCorrectness: MutableList<List<Int>> = mutableListOf()
+    private lateinit var board: GameBoard
 
     companion object {
         private const val GAME_MODE = "game_mode"
+        private const val HINT_USED = "hint_used"
 
         fun newInstance(integerValue: Int): GameFragment {
             val fragment = GameFragment()
@@ -70,13 +66,15 @@ class GameFragment : Fragment() {
         _binding = FragmentGameBinding.inflate(inflater, container, false)
 
         createViews()
-        gameController = GameController(binding.wordleGrid, binding.alphabet)
-        val gameMode = arguments?.getInt(GAME_MODE) ?: 0
-
-        //val prefs = context?.getSharedPreferences("daily_prefs", Context.MODE_PRIVATE)
-        //prefs?.edit()?.clear()?.apply()
-
-        if (gameMode == 0) loadSaved()
+        board = GameBoard(binding.wordleGrid, binding.alphabet)
+        val daily = (arguments?.getInt(GAME_MODE) ?: 0) == 0
+        gameController = GameController(
+            daily, GamePreferences(requireContext()), wordController, wordApiController,
+            binding.wordleGrid.rowCount
+        )
+        gameController.rows.forEach(board::scoreRow)
+        gameController.restoreRandomHint(savedInstanceState?.getBoolean(HINT_USED) == true)
+        binding.hintBtn.isSelected = gameController.hintUsed
 
         val hiddenInput = binding.inputText
         hiddenInput.doOnLayout { requestViewFocus(hiddenInput) }
@@ -89,14 +87,14 @@ class GameFragment : Fragment() {
                 val input = s.toString()
                 val tiles = CroatianTiles.split(input)
                 if (tiles.size <= CroatianTiles.COUNT) {
-                    gameController.fillGrid(input)
+                    board.fillGrid(input)
                 } else if (input.isNotEmpty()) {
                     val trimmedInput = tiles.take(CroatianTiles.COUNT).joinToString("")
                     hiddenInput.removeTextChangedListener(this)
                     hiddenInput.setText(trimmedInput)
                     hiddenInput.setSelection(trimmedInput.length)
                     hiddenInput.addTextChangedListener(this)
-                    gameController.fillGrid(trimmedInput)
+                    board.fillGrid(trimmedInput)
                 }
             }
 
@@ -116,36 +114,28 @@ class GameFragment : Fragment() {
                 return@setOnEditorActionListener false
             }
 
-            lifecycleScope.launch {
-                val word = wordController.getWordByRijec(input)
-                println("Test")
-                println(word)
-                if (word == null) {
-                    Log.i("GameFragment", "Word not found")
-                    requestViewFocus(hiddenInput)
-                    return@launch
-                }
-
+            viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val response =
-                        if (gameMode == 0) wordApiController.getWordOfTheDay(input)
-                        else wordApiController.getRandomWord(input)
-
-                    gameController.scoreRow(input, response.wordCorrectness)
-                    hiddenInput.setText("")
-                    fillProgress(response.wordCorrectness, input.uppercase())
-                    Log.i("GameFragment", "Response: $response")
-                    if(response.word != null){
-                        GameDoneFragment.newInstance(
-                            title = if(isVictory(response.wordCorrectness)) getString(R.string.victory) else getString(R.string.lose),
-                            message = getString(R.string.game_done_text, response.word.rijec + "\n", response.word.definicija)
+                    val response = gameController.submit(input) ?: return@launch
+                    board.scoreRow(gameController.rows.last())
+                    hiddenInput.text.clear()
+                    if (daily) HrwordleWidget.refreshAll(requireContext())
+                    response.word?.let { word ->
+                        val title = if (GameController.isVictory(response.wordCorrectness)) {
+                            R.string.victory
+                        } else R.string.lose
+                        MessageDialogFragment.newInstance(
+                            getString(title),
+                            getString(R.string.game_done_text, word.rijec, word.definicija)
                         ).show(parentFragmentManager, "victoryDialog")
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("GameFragment", "Error loading words", e)
+                } finally {
+                    if (_binding != null) requestViewFocus(hiddenInput)
                 }
-
-                requestViewFocus(hiddenInput)
             }
 
             false
@@ -158,20 +148,34 @@ class GameFragment : Fragment() {
             shareImage(uri)
         }
 
-        binding.hintBtn.setOnClickListener {
-            lifecycleScope.launch {
+        binding.hintBtn.setOnClickListener { button ->
+            button.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val response =
-                        if (gameMode == 0) wordApiController.getWordOfTheDayHint()
-                        else wordApiController.getRandomWordHint()
-                    binding.hintText.text = response
+                    val response = gameController.hint()
+                    if (!childFragmentManager.isStateSaved) {
+                        MessageDialogFragment.newInstance(getString(R.string.hint), response)
+                            .apply { isCancelable = false }
+                            .show(childFragmentManager, "hintDialog")
+                        gameController.markHintUsed()
+                        button.isSelected = true
+                    }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("GameFragment", "Error loading hint", e)
+                } finally {
+                    button.isEnabled = true
                 }
             }
         }
 
         return binding.root
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(HINT_USED, gameController.hintUsed)
     }
 
     override fun onDestroyView() {
@@ -239,74 +243,5 @@ class GameFragment : Fragment() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(Intent.createChooser(intent, getString(R.string.share_result)))
-    }
-
-    private fun fillProgress(correctness: List<Int>, word : String) {
-        for (n in correctness) {
-            if (n == 0) progress += "⬜"
-            else if (n == 1) progress += "\uD83D\uDFE8"
-            else if (n == 2) progress += "\uD83D\uDFE9"
-        }
-        progress += "\n"
-        progressWords.add(word)
-        progressCorrectness.add(correctness)
-        Log.i("GameFragment", "Progress: $progress")
-        if (arguments?.getInt(GAME_MODE) != 0) return
-        context?.getSharedPreferences("daily_prefs", Context.MODE_PRIVATE)?.edit() {
-            putString("daily_string", progress)
-            putString("saved_date", LocalDate.now().toString())
-            putString("progress_words", JSONArray(progressWords).toString())
-            putString("progress_correctness", JSONArray(progressCorrectness).toString())
-        }
-
-        val safeContext = context ?: return
-
-        val intent = Intent(safeContext, HrwordleWidget::class.java).apply {
-            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-            putExtra(
-                AppWidgetManager.EXTRA_APPWIDGET_IDS,
-                AppWidgetManager.getInstance(safeContext)
-                    .getAppWidgetIds(ComponentName(safeContext, HrwordleWidget::class.java))
-            )
-        }
-        safeContext.sendBroadcast(intent)
-    }
-
-    private fun loadSaved(){
-        val prefs = context?.getSharedPreferences("daily_prefs", Context.MODE_PRIVATE)
-
-        val savedDate = prefs?.getString("saved_date", null)
-        val progressWordsJson = prefs?.getString("progress_words", null)
-        val progressCorrectnessJson = prefs?.getString("progress_correctness", null)
-        if (progressWordsJson != null && progressCorrectnessJson != null) {
-            val progressWordsTemp = mutableListOf<String>()
-            val progressCorrectnessTemp: MutableList<List<Int>> = mutableListOf()
-
-            val progressWordsJsonArray = JSONArray(progressWordsJson)
-            for (i in 0 until progressWordsJsonArray.length()) {
-                progressWordsTemp.add(progressWordsJsonArray.getString(i))
-            }
-
-            val outerArray = JSONArray(progressCorrectnessJson)
-            for (i in 0 until outerArray.length()) {
-                val innerArray = outerArray.getJSONArray(i)
-                val innerList = mutableListOf<Int>()
-                for (j in 0 until innerArray.length()) {
-                    innerList.add(innerArray.getInt(j))
-                }
-                progressCorrectnessTemp.add(innerList)
-            }
-
-            if(savedDate == LocalDate.now().toString()){
-                for (i in progressCorrectnessTemp.indices) {
-                    gameController.scoreRow(progressWordsTemp[i], progressCorrectnessTemp[i])
-                    fillProgress(progressCorrectnessTemp[i], progressWordsTemp[i].uppercase())
-                }
-            }
-        }
-    }
-
-    private fun isVictory(correctness: List<Int> ) : Boolean{
-        return !(correctness.contains(0) or (correctness.contains(1)))
     }
 }
