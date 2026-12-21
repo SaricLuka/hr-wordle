@@ -4,8 +4,26 @@ Run these commands from the `worder` directory with [uv](https://docs.astral.sh/
 
 ## Run the API
 
+From the `worder` directory, start Uvicorn with this command.
+
+```powershell
+uv run uvicorn main:app --reload
+```
+
+`uv run main.py` initializes the database and exits because `main.py` defines
+the FastAPI app but doesn't start a server.
+
+Once you see the following line, leave the terminal open while using the app.
+Press `Ctrl+C` to stop the server.
+
+```text
+Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+To check that the lockfile is up to date before starting the server, use
+`--locked`.
+
 ```sh
-uv sync --locked
 uv run --locked uvicorn main:app --reload
 ```
 
