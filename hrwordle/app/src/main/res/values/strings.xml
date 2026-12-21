@@ -11,7 +11,8 @@
     <string name="share_result">Share result</string>
     <string name="chip_dark" translatable="false">🌙</string>
     <string name="chip_light" translatable="false">☀️</string>
-    <string name="btn_logout">Logout</string>
+    <string name="btn_login">Log in</string>
+    <string name="btn_logout">Log out</string>
     <string name="victory">🏆 Victory! 🎉</string>
     <string name="lose">Better luck next time!</string>
     <string name="game_done_text">Word: %1$s\nDefinition: %2$s</string>
