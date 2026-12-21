@@ -68,11 +68,11 @@ class AuthController( private val context: Context ){
         authService.performTokenRequest(
             response.createTokenExchangeRequest()
         ) { tokenResponse, exception ->
-            if (tokenResponse != null) {
+            if (tokenResponse?.idToken != null) {
                 securePrefs.saveTokens(tokenResponse.accessToken, tokenResponse.idToken, tokenResponse.refreshToken)
                 callback(null)
             } else {
-                callback(exception?.localizedMessage)
+                callback(exception?.localizedMessage ?: context.getString(R.string.auth_failed))
             }
         }
     }
@@ -89,7 +89,7 @@ class AuthController( private val context: Context ){
             .build()
 
         authService.performTokenRequest(tokenRequest) { response, ex ->
-            if (response != null) {
+            if (response?.idToken != null) {
                 securePrefs.saveTokens(response.accessToken, response.idToken, response.refreshToken ?: refreshToken)
                 callback(true)
             } else {
