@@ -13,7 +13,7 @@ import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
+import hr.lukasaric.hrwordle.utility.ThemeManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import hr.lukasaric.hrwordle.R
@@ -21,7 +21,6 @@ import hr.lukasaric.hrwordle.controller.AuthController
 import hr.lukasaric.hrwordle.controller.WordApiController
 import hr.lukasaric.hrwordle.controller.WordController
 import hr.lukasaric.hrwordle.databinding.ActivityMainBinding
-import androidx.core.content.edit
 
 class MainActivity : AppCompatActivity() {
 
@@ -38,7 +37,7 @@ class MainActivity : AppCompatActivity() {
         wordController = WordController(this)
         wordApiController = WordApiController(this)
         authController = AuthController(this)
-        val sharedPrefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val themes = ThemeManager(this)
 
         setContentView(binding.root)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -59,29 +58,18 @@ class MainActivity : AppCompatActivity() {
 
         val toggle = ActionBarDrawerToggle(
             this, drawerLayout, toolbar,
-            R.string.app_name, R.string.app_name
+            R.string.open_menu, R.string.close_menu
         )
         drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
 
-
-        val savedMode = sharedPrefs.getInt("dark_mode", AppCompatDelegate.MODE_NIGHT_NO)
-        AppCompatDelegate.setDefaultNightMode(savedMode)
-        if(savedMode == AppCompatDelegate.MODE_NIGHT_YES){
-            binding.switchTheme.isChecked = true
-            binding.switchTheme.text = getString(R.string.chip_dark)
-        }
-
-        binding.switchTheme.setOnCheckedChangeListener { _, isChecked ->
-            val mode = if (isChecked) {
-                binding.switchTheme.text = getString(R.string.chip_dark)
-                AppCompatDelegate.MODE_NIGHT_YES
-            } else {
-                binding.switchTheme.text = getString(R.string.chip_light)
-                AppCompatDelegate.MODE_NIGHT_NO
-            }
-            sharedPrefs.edit() { putInt("dark_mode", mode) }
-            AppCompatDelegate.setDefaultNightMode(mode)
+        themes.applyAppTheme()
+        binding.switchTheme.isChecked = themes.appDark
+        binding.switchTheme.setText(themes.icon(themes.appDark))
+        binding.switchTheme.setOnCheckedChangeListener { _, dark ->
+            binding.switchTheme.setText(themes.icon(dark))
+            themes.setAppDark(dark)
+            HrwordleWidget.refreshAll(this)
         }
 
         binding.btnLogout.setOnClickListener {
