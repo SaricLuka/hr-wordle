@@ -1,6 +1,7 @@
 package hr.lukasaric.hrwordle.controller
 
 import android.content.Context
+import hr.lukasaric.hrwordle.R
 import android.content.Intent
 import android.util.Base64
 import androidx.core.net.toUri
@@ -44,7 +45,7 @@ class AuthController( private val context: Context ){
         data: Intent?,
         callback: (success: Boolean, error: String?) -> Unit
     ) {
-        val response = AuthorizationResponse.fromIntent(data ?: return callback(false, "No data"))
+        val response = AuthorizationResponse.fromIntent(data ?: return callback(false, context.getString(R.string.auth_no_data)))
         val ex = AuthorizationException.fromIntent(data)
 
         if (response != null) {
@@ -56,7 +57,7 @@ class AuthController( private val context: Context ){
                 }
             }
         } else {
-            callback(false, ex?.localizedMessage ?: "Authorization failed")
+            callback(false, ex?.localizedMessage ?: context.getString(R.string.auth_failed))
         }
     }
 
@@ -143,7 +144,7 @@ class AuthController( private val context: Context ){
             val decodedBytes = Base64.decode(payload, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
             val json = JSONObject(String(decodedBytes))
 
-            json.optString(key, "Nameless")
+            json.optString(key, context.getString(R.string.anonymous_user))
         } catch (e: Exception) {
             null
         }

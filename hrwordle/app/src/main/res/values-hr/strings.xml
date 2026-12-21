@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="hint">Pomoć</string>
+    <string name="widget_toggle_theme">Promijeni temu widgeta</string>
     <string name="main_btn_daily">Dnevni Wordle</string>
     <string name="main_btn_random">Nasumični Wordle</string>
-    <string name="downloading_res">Preuzimanje resursa...</string>
+    <string name="downloading_res">Preuzimanje resursa…</string>
+    <string name="enter_guess">Upiši riječ od pet slova</string>
     <string name="main_welcome_msg">Dobrodošli, %1$s!</string>
     <string name="btn_logout">Odjava</string>
     <string name="victory">🏆 Pobjeda! 🎉</string>
     <string name="lose">Više sreće drugi put!</string>
-    <string name="game_done_text">Riječ: %1$sDefinicija: %2$s</string>
+    <string name="game_done_text">Riječ: %1$s\nDefinicija: %2$s</string>
     <string name="no_play_day">Još nisi igrao danas!</string>
     <string name="word_server_error">Preuzimanje riječi nije uspjelo. Provjeri radi li poslužitelj igre.</string>
     <string name="retry">Pokušaj ponovno</string>
@@ -15,4 +18,10 @@
     <string name="search_words">Pretraži riječi</string>
     <string name="no_words">Nema rezultata</string>
     <string name="share_result">Podijeli rezultat</string>
+    <string name="open_menu">Otvori izbornik</string>
+    <string name="close_menu">Zatvori izbornik</string>
+    <string name="dark_theme">Tamna tema</string>
+    <string name="anonymous_user">Gost</string>
+    <string name="auth_no_data">Nedostaju podaci za prijavu.</string>
+    <string name="auth_failed">Prijava nije uspjela.</string>
 </resources>

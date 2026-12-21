@@ -1,23 +1,36 @@
 <resources>
-    <string name="app_name" translatable="false">HR Wordle</string>
+    <string name="hint">Hint</string>
+    <string name="widget_toggle_theme">Switch widget theme</string>
+    <string name="app_name" translatable="false">HRdle</string>
     <string name="main_btn_daily">Daily Wordle</string>
     <string name="main_btn_random">Random Wordle</string>
-    <string name="downloading_res">Downloading resources...</string>
-    <string name="title_activity_redirect" translatable="false">RedirectActivity</string>
+    <string name="downloading_res">Downloading resources…</string>
+    <string name="enter_guess">Enter a five-letter word</string>
     <string name="main_welcome_msg">Welcome, %1$s!</string>
     <string name="hint_icon" translatable="false">💡</string>
     <string name="share_result">Share result</string>
     <string name="chip_dark" translatable="false">🌙</string>
     <string name="chip_light" translatable="false">☀️</string>
     <string name="btn_logout">Logout</string>
-    <string name="ok" translatable="false">OK</string>
     <string name="victory">🏆 Victory! 🎉</string>
     <string name="lose">Better luck next time!</string>
-    <string name="game_done_text">Word: %1$sDefinition:%2$s</string>
+    <string name="game_done_text">Word: %1$s\nDefinition: %2$s</string>
     <string name="no_play_day">You haven\'t played today yet!</string>
     <string name="word_server_error">Could not load words. Check that the game server is running.</string>
     <string name="retry">Retry</string>
     <string name="all_words">All words</string>
     <string name="search_words">Search words</string>
     <string name="no_words">No matching words</string>
+    <string name="open_menu">Open menu</string>
+    <string name="close_menu">Close menu</string>
+    <string name="dark_theme">Dark theme</string>
+    <string name="anonymous_user">Guest</string>
+    <string name="auth_no_data">Missing sign-in data.</string>
+    <string name="auth_failed">Sign-in failed.</string>
+    <string-array name="score_tiles" translatable="false">
+        <item>⬜</item>
+        <item>🟨</item>
+        <item>🟩</item>
+    </string-array>
+    <string name="ok" translatable="false">OK</string>
 </resources>
