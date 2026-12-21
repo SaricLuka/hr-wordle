@@ -1,6 +1,6 @@
 package hr.lukasaric.hrwordle.view
 
-import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -8,7 +8,6 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.ActionBarDrawerToggle
@@ -28,7 +27,21 @@ class MainActivity : AppCompatActivity() {
     lateinit var wordController: WordController
     lateinit var wordApiController: WordApiController
     private lateinit var authController: AuthController
-    private val RC_AUTH = 1001
+    private var signedIn = false
+    private var checkingSession = false
+    private var wordsReady = false
+
+    private val login = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != RESULT_OK || result.data == null) {
+            updateSession(false)
+        } else {
+            checkingSession = true
+            binding.btnAuth.isEnabled = false
+            authController.handleAuthResult(result.data) { success, _ ->
+                if (success) checkSession() else updateSession(false)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,12 +85,13 @@ class MainActivity : AppCompatActivity() {
             HrwordleWidget.refreshAll(this)
         }
 
-        binding.btnLogout.setOnClickListener {
-            authController.logout()
-            authController.isIdTokenInvalid { isInvalid ->
-                if (isInvalid) {
-                    startActivityForResult(authController.getAuthIntent(), RC_AUTH)
-                }
+        binding.btnAuth.setOnClickListener {
+            drawerLayout.closeDrawers()
+            if (signedIn) {
+                authController.logout()
+                updateSession(false)
+            } else {
+                login.launch(authController.getAuthIntent())
             }
         }
 
@@ -100,12 +114,10 @@ class MainActivity : AppCompatActivity() {
                 showLoadError()
                 return@launch
             }
-            updateUIAfterLoading(binding)
-            authController.isIdTokenInvalid { isInvalid ->
-                if (isInvalid && !isFinishing && !isDestroyed) {
-                    startActivityForResult(authController.getAuthIntent(), RC_AUTH)
-                }
-            }
+            wordsReady = true
+            binding.btnWords.isEnabled = true
+            binding.syncStatus.visibility = View.INVISIBLE
+            updatePlayButtons()
         }
     }
 
@@ -120,12 +132,37 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        binding.welcomeMsg.text = getString(R.string.main_welcome_msg, authController.getUserName())
-        if(authController.getUserName() != null){
-            binding.welcomeMsg.visibility = View.VISIBLE
+        if (!checkingSession) checkSession()
+    }
+
+    private fun checkSession() {
+        checkingSession = true
+        binding.btnAuth.isEnabled = false
+        updatePlayButtons()
+        authController.isIdTokenInvalid { invalid -> updateSession(!invalid) }
+    }
+
+    private fun updateSession(authenticated: Boolean) {
+        if (isFinishing || isDestroyed) return
+        checkingSession = false
+        signedIn = authenticated
+        binding.btnAuth.isEnabled = true
+        binding.btnAuth.setText(if (signedIn) R.string.btn_logout else R.string.btn_login)
+        val name = if (signedIn) authController.getUserName() else null
+        binding.welcomeMsg.text = name?.let { getString(R.string.main_welcome_msg, it) }
+        binding.welcomeMsg.visibility = if (name == null) View.INVISIBLE else View.VISIBLE
+        updatePlayButtons()
+        if (!signedIn && !supportFragmentManager.isStateSaved &&
+            supportFragmentManager.findFragmentById(binding.gameFrame.id) is GameFragment) {
+            supportFragmentManager.popBackStack()
         }
-        else{
-            binding.welcomeMsg.visibility = View.INVISIBLE
+    }
+
+    private fun updatePlayButtons() {
+        val canPlay = wordsReady && signedIn && !checkingSession
+        for (button in listOf(binding.btnDaily, binding.btnRandom)) {
+            button.isEnabled = canPlay
+            button.alpha = if (canPlay) 1f else 0.45f
         }
     }
 
@@ -141,24 +178,5 @@ class MainActivity : AppCompatActivity() {
             .replace(binding.gameFrame.id, fragment)
             .addToBackStack(null)
             .commit()
-    }
-    private fun updateUIAfterLoading(binding: ActivityMainBinding) {
-        binding.btnDaily.isEnabled = true
-        binding.btnRandom.isEnabled = true
-        binding.btnWords.isEnabled = true
-        binding.syncStatus.visibility = View.INVISIBLE
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == RC_AUTH) {
-            authController.handleAuthResult(data) { success, error ->
-                if (success) {
-                    Log.d("MainActivity", "Auth successful")
-                } else {
-                    Log.d("MainActivity", "" + error)
-                }
-            }
-        }
     }
 }

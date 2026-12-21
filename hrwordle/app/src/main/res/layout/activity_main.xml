@@ -26,10 +26,10 @@
             android:text="@string/chip_light" />
 
         <Button
-            android:id="@+id/btnLogout"
+            android:id="@+id/btnAuth"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/btn_logout"
+            android:text="@string/btn_login"
             android:clickable="true"
             android:focusable="true"/>
     </LinearLayout>
