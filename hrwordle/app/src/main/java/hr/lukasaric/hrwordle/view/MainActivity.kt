@@ -146,8 +146,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnDaily.isEnabled = true
         binding.btnRandom.isEnabled = true
         binding.btnWords.isEnabled = true
-        binding.progressBar.visibility = View.GONE
-        binding.barStatus.visibility = View.GONE
+        binding.syncStatus.visibility = View.INVISIBLE
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

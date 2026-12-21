@@ -19,6 +19,7 @@
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchTheme"
+            android:contentDescription="@string/dark_theme"
             android:minHeight="@dimen/margin_medium_big"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -116,15 +117,26 @@
                     app:strokeWidth="@dimen/divider_width"
                     app:icon="@drawable/ic_book" />
 
-                <ProgressBar
-                    android:id="@+id/progressBar"
-                    style="@style/progress_bar"
-                    android:layout_marginTop="@dimen/space_standard" />
+                <LinearLayout
+                    android:id="@+id/syncStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/space_standard">
 
-                <TextView
-                    android:id="@+id/barStatus"
-                    style="@style/footer"
-                    android:text="@string/downloading_res" />
+                    <ProgressBar
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_small"
+                        android:indeterminateTint="?attr/colorSecondary" />
+
+                    <TextView
+                        style="@style/footer"
+                        android:layout_width="wrap_content"
+                        android:text="@string/downloading_res" />
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 
